@@ -1,0 +1,82 @@
+{% extends "vaast_core/base.html" %}
+
+{% block title %}Ingestor Status — VAAST{% endblock %}
+
+{% block extra_head %}
+<meta http-equiv="refresh" content="60">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0">Ingestor Status</h4>
+  <small class="text-muted">Auto-refreshes every 60 seconds</small>
+</div>
+
+{% if ingestor_statuses %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Health</th>
+        <th>Ingestor</th>
+        <th>Last Sync</th>
+        <th>Records (last run)</th>
+        <th>Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in ingestor_statuses %}
+      <tr>
+        <td>
+          {% if entry.status %}
+            {% if entry.status.health == 'healthy' %}
+              <span class="badge bg-success">&#9679; Healthy</span>
+            {% elif entry.status.health == 'warning' %}
+              <span class="badge bg-warning text-dark">&#9679; Warning</span>
+            {% elif entry.status.health == 'unconfigured' %}
+              <span class="badge bg-secondary">&#9679; Unconfigured</span>
+            {% else %}
+              <span class="badge bg-danger">&#9679; Error</span>
+            {% endif %}
+          {% else %}
+            <span class="badge bg-secondary">&#9679; Unknown</span>
+          {% endif %}
+        </td>
+        <td>
+          <strong>{{ entry.config.label }}</strong>
+          <div class="text-muted small">{{ entry.config.slug }}</div>
+        </td>
+        <td>
+          {% if entry.status and entry.status.last_sync %}
+            {{ entry.status.last_sync|date:"Y-m-d H:i" }}
+          {% elif entry.config.last_run %}
+            {{ entry.config.last_run|date:"Y-m-d H:i" }}
+          {% else %}
+            <span class="text-muted">Never</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if entry.status and entry.status.records_last_sync is not None %}
+            {{ entry.status.records_last_sync }}
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if entry.status and entry.status.last_error %}
+            <span class="text-danger small">{{ entry.status.last_error }}</span>
+          {% elif entry.status and entry.status.message %}
+            <span class="text-muted small">{{ entry.status.message }}</span>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">No ingestors configured yet.</div>
+{% endif %}
+{% endblock %}
